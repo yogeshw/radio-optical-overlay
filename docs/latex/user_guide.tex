@@ -215,6 +215,7 @@ Controls for fetching and displaying the optical background:
 \begin{itemize}
     \item \textbf{Survey}: Select from SDSS, 2MASS, PanSTARRS, DSS, WISE
     \item \textbf{Fetch Background}: Download survey data
+    \item \textbf{Load Custom RGB}: Load your own three images as R, G, B channels
     \item \textbf{Stretch}: Image stretch algorithm (asinh, linear, log, sqrt, histogram)
     \item \textbf{Q}: Asinh stretch softening parameter
 \end{itemize}
@@ -293,6 +294,18 @@ The application will automatically:
     \item Create a color composite using the Lupton algorithm
     \item Reproject the radio data to match the optical WCS
 \end{itemize}
+
+\subsubsection{Alternative: Load Custom RGB Images}
+
+Instead of fetching survey data, you can load your own images:
+\begin{enumerate}
+    \item Click \textbf{Load Custom RGB} button
+    \item Select three separate image files for red, green, and blue channels
+    \item Supported formats: FITS, PNG, JPEG, TIFF
+    \item Images should be aligned and have similar dimensions
+\end{enumerate}
+
+If FITS files are used, WCS information will be preserved for coordinate display.
 
 \subsection{Step 3: Adjust Overlay Settings}
 

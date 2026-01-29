@@ -37,7 +37,7 @@ from typing import Optional
 
 from .image_viewer import ImageViewer
 from .control_panel import ControlPanel, OverlaySettings
-from .dialogs import ExportDialog, AboutDialog, PreferencesDialog
+from .dialogs import ExportDialog, AboutDialog, PreferencesDialog, CustomRGBDialog
 
 # Import core modules
 import sys
@@ -312,6 +312,7 @@ class MainWindow(QMainWindow):
         self.control_panel.fetch_optical_clicked.connect(self._on_fetch_optical)
         self.control_panel.settings_changed.connect(self._on_settings_changed)
         self.control_panel.export_clicked.connect(self._on_quick_export)
+        self.control_panel.load_custom_rgb_clicked.connect(self._on_load_custom_rgb)
         
         # Viewer signals
         self.viewer.zoom_changed.connect(self._on_zoom_changed)
@@ -437,6 +438,150 @@ class MainWindow(QMainWindow):
         
         self.statusBar().showMessage(f"Fetched {self.optical_data.survey} background")
     
+    def _on_load_custom_rgb(self):
+        """
+        Handle loading custom RGB images for optical background.
+        
+        Opens a dialog for the user to select three images (R, G, B channels)
+        and loads them as the optical background.
+        """
+        if self.radio_data is None:
+            QMessageBox.warning(
+                self, "No Radio Image",
+                "Please load a radio FITS file first."
+            )
+            return
+        
+        dialog = CustomRGBDialog(self)
+        if dialog.exec() != CustomRGBDialog.DialogCode.Accepted:
+            return
+        
+        r_file, g_file, b_file = dialog.get_files()
+        
+        try:
+            self.statusBar().showMessage("Loading custom RGB images...")
+            QApplication.processEvents()
+            
+            # Load the images
+            r_data, r_wcs = self._load_image_channel(r_file)
+            g_data, g_wcs = self._load_image_channel(g_file)
+            b_data, b_wcs = self._load_image_channel(b_file)
+            
+            # Use WCS from first file that has it, or fall back to radio WCS
+            wcs = r_wcs or g_wcs or b_wcs or self.radio_data.wcs
+            
+            # Ensure all images have same shape - resize to match first image
+            target_shape = r_data.shape
+            if g_data.shape != target_shape:
+                g_data = self._resize_array(g_data, target_shape)
+            if b_data.shape != target_shape:
+                b_data = self._resize_array(b_data, target_shape)
+            
+            # Create ColorCompositeData
+            self.optical_data = ColorCompositeData(
+                red=r_data,
+                green=g_data,
+                blue=b_data,
+                wcs=wcs,
+                survey="Custom RGB",
+                bands=("R", "G", "B")
+            )
+            
+            # Create RGB composite
+            self._create_optical_rgb()
+            
+            # Reproject radio to optical WCS
+            self.reprojected_radio = self.image_processor.reproject_to_target(
+                self.radio_data.data,
+                self.radio_data.wcs,
+                self.optical_data.wcs,
+                self.optical_rgb.shape[:2]
+            )
+            
+            # Update overlay
+            self._update_overlay()
+            
+            # Update control panel label
+            self.control_panel.update_custom_rgb_info(r_file, g_file, b_file)
+            
+            self.statusBar().showMessage("Loaded custom RGB background")
+            
+        except Exception as e:
+            QMessageBox.critical(
+                self, "Error",
+                f"Failed to load custom RGB images:\n{e}"
+            )
+            self.statusBar().showMessage("Custom RGB load failed")
+    
+    def _load_image_channel(self, filepath: str):
+        """
+        Load a single image channel from file.
+        
+        Parameters
+        ----------
+        filepath : str
+            Path to the image file
+            
+        Returns
+        -------
+        tuple
+            (data array, WCS or None)
+        """
+        from astropy.io import fits
+        from astropy.wcs import WCS
+        from PIL import Image
+        
+        ext = os.path.splitext(filepath)[1].lower()
+        
+        if ext in ['.fits', '.fit', '.fts']:
+            # Load FITS file
+            with fits.open(filepath) as hdul:
+                # Find data HDU
+                for hdu in hdul:
+                    if hdu.data is not None and len(hdu.data.shape) >= 2:
+                        data = np.squeeze(hdu.data).astype(np.float64)
+                        # Handle 2D slicing for 3D/4D cubes
+                        while len(data.shape) > 2:
+                            data = data[0]
+                        try:
+                            wcs = WCS(hdu.header, naxis=2)
+                            if not wcs.has_celestial:
+                                wcs = None
+                        except:
+                            wcs = None
+                        return data, wcs
+            raise ValueError(f"No valid image data found in {filepath}")
+        else:
+            # Load regular image (PNG, JPEG, TIFF)
+            img = Image.open(filepath)
+            # Convert to grayscale if needed
+            if img.mode in ['RGB', 'RGBA']:
+                img = img.convert('L')
+            data = np.array(img, dtype=np.float64)
+            return data, None
+    
+    def _resize_array(self, arr: np.ndarray, target_shape: tuple) -> np.ndarray:
+        """
+        Resize an array to match target shape.
+        
+        Parameters
+        ----------
+        arr : np.ndarray
+            Input array
+        target_shape : tuple
+            Target (height, width)
+            
+        Returns
+        -------
+        np.ndarray
+            Resized array
+        """
+        from scipy.ndimage import zoom
+        
+        zoom_factors = (target_shape[0] / arr.shape[0], 
+                       target_shape[1] / arr.shape[1])
+        return zoom(arr, zoom_factors, order=1)
+
     def _create_optical_rgb(self):
         """Create optical RGB composite using current settings."""
         if self.optical_data is None:

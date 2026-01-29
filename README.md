@@ -11,6 +11,7 @@ A PyQt6-based desktop application for creating beautiful overlays of radio astro
 
 - **Load radio FITS images** with automatic WCS extraction
 - **Fetch optical backgrounds** from SDSS, 2MASS, PanSTARRS, DSS, or WISE
+- **Custom RGB backgrounds**: Load your own three-channel images as optical background
 - **Overlay modes**:
   - Contour lines with customizable levels (sigma-based)
   - Semi-transparent heatmap with various colormaps (default)

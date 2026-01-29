@@ -129,6 +129,7 @@ class ControlPanel(QWidget):
     # Signals
     load_radio_clicked = pyqtSignal()
     fetch_optical_clicked = pyqtSignal()
+    load_custom_rgb_clicked = pyqtSignal()  # Signal for custom RGB loading
     settings_changed = pyqtSignal(OverlaySettings)
     export_clicked = pyqtSignal(str)  # format
     
@@ -232,6 +233,38 @@ class ControlPanel(QWidget):
         self.fetch_progress = QProgressBar()
         self.fetch_progress.setVisible(False)
         layout.addWidget(self.fetch_progress)
+        
+        # Separator - OR load custom
+        or_layout = QHBoxLayout()
+        or_line1 = QFrame()
+        or_line1.setFrameShape(QFrame.Shape.HLine)
+        or_line1.setStyleSheet("color: #666;")
+        or_layout.addWidget(or_line1)
+        or_label = QLabel(" OR ")
+        or_label.setStyleSheet("color: #888;")
+        or_layout.addWidget(or_label)
+        or_line2 = QFrame()
+        or_line2.setFrameShape(QFrame.Shape.HLine)
+        or_line2.setStyleSheet("color: #666;")
+        or_layout.addWidget(or_line2)
+        layout.addLayout(or_layout)
+        
+        # Custom RGB loading
+        self.load_custom_btn = QPushButton("📁 Load Custom RGB...")
+        self.load_custom_btn.setToolTip("Load your own R, G, B images as background")
+        self.load_custom_btn.clicked.connect(self.load_custom_rgb_clicked)
+        layout.addWidget(self.load_custom_btn)
+        
+        # Custom RGB file labels
+        self.custom_rgb_label = QLabel("")
+        self.custom_rgb_label.setStyleSheet("color: #888; font-size: 10px;")
+        self.custom_rgb_label.setWordWrap(True)
+        layout.addWidget(self.custom_rgb_label)
+        
+        # Separator
+        sep_line = QFrame()
+        sep_line.setFrameShape(QFrame.Shape.HLine)
+        layout.addWidget(sep_line)
         
         # RGB method selection
         rgb_layout = QHBoxLayout()
@@ -660,6 +693,25 @@ class ControlPanel(QWidget):
         self.fetch_progress.setVisible(show)
         if show:
             self.fetch_progress.setRange(0, 0)  # Indeterminate
+    
+    def update_custom_rgb_info(self, r_file: str, g_file: str, b_file: str):
+        """
+        Update the custom RGB file labels.
+        
+        Parameters
+        ----------
+        r_file : str
+            Path to red channel file
+        g_file : str
+            Path to green channel file
+        b_file : str
+            Path to blue channel file
+        """
+        import os
+        r_name = os.path.basename(r_file) if r_file else "None"
+        g_name = os.path.basename(g_file) if g_file else "None"
+        b_name = os.path.basename(b_file) if b_file else "None"
+        self.custom_rgb_label.setText(f"R: {r_name}\nG: {g_name}\nB: {b_name}")
     
     def get_settings(self) -> OverlaySettings:
         """Get current settings."""

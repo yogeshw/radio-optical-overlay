@@ -395,6 +395,7 @@ pip install -r requirements.txt</code></pre>
     <ul>
         <li><strong>Survey</strong>: Select from SDSS, 2MASS, PanSTARRS, DSS, WISE</li>
         <li><strong>Fetch Background</strong>: Download survey data</li>
+        <li><strong>Load Custom RGB</strong>: Load your own three images as R, G, B channels</li>
         <li><strong>Stretch</strong>: Image stretch algorithm (asinh, linear, log, sqrt, histogram)</li>
         <li><strong>Q</strong>: Asinh stretch softening parameter (1-20)</li>
     </ul>
@@ -467,6 +468,16 @@ pip install -r requirements.txt</code></pre>
         <li>Create a color composite using the Lupton algorithm</li>
         <li>Reproject the radio data to match the optical WCS</li>
     </ul>
+    
+    <h4>Alternative: Load Custom RGB Images</h4>
+    <p>Instead of fetching survey data, you can load your own images:</p>
+    <ol>
+        <li>Click <strong>Load Custom RGB</strong> button</li>
+        <li>Select three separate image files for red, green, and blue channels</li>
+        <li>Supported formats: FITS, PNG, JPEG, TIFF</li>
+        <li>Images should be aligned and have similar dimensions</li>
+    </ol>
+    <p>If FITS files are used, WCS information will be preserved for coordinate display.</p>
     
     <h3>Step 3: Adjust Overlay Settings</h3>
     

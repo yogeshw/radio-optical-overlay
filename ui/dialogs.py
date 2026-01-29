@@ -594,3 +594,149 @@ class PreferencesDialog(QDialog):
             'default_dpi': self.default_dpi.value(),
             'default_format': self.default_format.currentText()
         }
+
+
+class CustomRGBDialog(QDialog):
+    """
+    Dialog for loading custom RGB images for optical background.
+    
+    Allows users to select three separate image files for the red,
+    green, and blue channels to create a custom RGB composite.
+    """
+    
+    def __init__(self, parent=None):
+        """
+        Initialize the CustomRGBDialog.
+        
+        Parameters
+        ----------
+        parent : QWidget, optional
+            Parent widget
+        """
+        super().__init__(parent)
+        self.setWindowTitle("Load Custom RGB Images")
+        self.setMinimumWidth(500)
+        self._r_file = ""
+        self._g_file = ""
+        self._b_file = ""
+        self._setup_ui()
+    
+    def _setup_ui(self):
+        """Set up the dialog UI."""
+        layout = QVBoxLayout(self)
+        
+        # Instructions
+        instructions = QLabel(
+            "Select three image files for the RGB channels.\n"
+            "Supported formats: FITS, PNG, JPEG, TIFF\n"
+            "Images should be aligned and have the same dimensions."
+        )
+        instructions.setWordWrap(True)
+        layout.addWidget(instructions)
+        
+        layout.addSpacing(10)
+        
+        # File selection group
+        file_group = QGroupBox("Image Files")
+        file_layout = QGridLayout(file_group)
+        
+        # Red channel
+        file_layout.addWidget(QLabel("Red Channel:"), 0, 0)
+        self.r_label = QLabel("No file selected")
+        self.r_label.setStyleSheet("color: #888;")
+        file_layout.addWidget(self.r_label, 0, 1)
+        self.r_btn = QPushButton("Browse...")
+        self.r_btn.clicked.connect(lambda: self._browse_file('r'))
+        file_layout.addWidget(self.r_btn, 0, 2)
+        
+        # Green channel
+        file_layout.addWidget(QLabel("Green Channel:"), 1, 0)
+        self.g_label = QLabel("No file selected")
+        self.g_label.setStyleSheet("color: #888;")
+        file_layout.addWidget(self.g_label, 1, 1)
+        self.g_btn = QPushButton("Browse...")
+        self.g_btn.clicked.connect(lambda: self._browse_file('g'))
+        file_layout.addWidget(self.g_btn, 1, 2)
+        
+        # Blue channel
+        file_layout.addWidget(QLabel("Blue Channel:"), 2, 0)
+        self.b_label = QLabel("No file selected")
+        self.b_label.setStyleSheet("color: #888;")
+        file_layout.addWidget(self.b_label, 2, 1)
+        self.b_btn = QPushButton("Browse...")
+        self.b_btn.clicked.connect(lambda: self._browse_file('b'))
+        file_layout.addWidget(self.b_btn, 2, 2)
+        
+        layout.addWidget(file_group)
+        
+        layout.addSpacing(10)
+        
+        # Note about WCS
+        note = QLabel(
+            "Note: If FITS files are used, WCS information from the first\n"
+            "file with valid WCS will be used for coordinate display."
+        )
+        note.setStyleSheet("color: #666; font-style: italic;")
+        layout.addWidget(note)
+        
+        layout.addStretch()
+        
+        # Buttons
+        buttons = QDialogButtonBox(
+            QDialogButtonBox.StandardButton.Ok | 
+            QDialogButtonBox.StandardButton.Cancel
+        )
+        buttons.accepted.connect(self._validate_and_accept)
+        buttons.rejected.connect(self.reject)
+        layout.addWidget(buttons)
+    
+    def _browse_file(self, channel: str):
+        """
+        Open file browser for the specified channel.
+        
+        Parameters
+        ----------
+        channel : str
+            Channel identifier ('r', 'g', or 'b')
+        """
+        file_filter = "Image files (*.fits *.fit *.fts *.png *.jpg *.jpeg *.tiff *.tif);;FITS files (*.fits *.fit *.fts);;All files (*)"
+        filename, _ = QFileDialog.getOpenFileName(
+            self, f"Select {channel.upper()} Channel Image", "", file_filter
+        )
+        
+        if filename:
+            import os
+            basename = os.path.basename(filename)
+            if channel == 'r':
+                self._r_file = filename
+                self.r_label.setText(basename)
+                self.r_label.setStyleSheet("color: #cc4444;")
+            elif channel == 'g':
+                self._g_file = filename
+                self.g_label.setText(basename)
+                self.g_label.setStyleSheet("color: #44cc44;")
+            elif channel == 'b':
+                self._b_file = filename
+                self.b_label.setText(basename)
+                self.b_label.setStyleSheet("color: #4444cc;")
+    
+    def _validate_and_accept(self):
+        """Validate selections and accept dialog."""
+        if not self._r_file or not self._g_file or not self._b_file:
+            QMessageBox.warning(
+                self, "Missing Files",
+                "Please select files for all three RGB channels."
+            )
+            return
+        self.accept()
+    
+    def get_files(self) -> Tuple[str, str, str]:
+        """
+        Get the selected file paths.
+        
+        Returns
+        -------
+        tuple
+            (red_file, green_file, blue_file) paths
+        """
+        return (self._r_file, self._g_file, self._b_file)
