@@ -1,0 +1,889 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Radio-Optical Overlay - User Guide</title>
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #3498db;
+            --accent-color: #e74c3c;
+            --background-color: #f8f9fa;
+            --code-bg: #f4f4f4;
+            --border-color: #dee2e6;
+        }
+        
+        * {
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: var(--background-color);
+        }
+        
+        header {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            padding: 40px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+        
+        header h1 {
+            margin: 0;
+            font-size: 2.5em;
+        }
+        
+        header p {
+            margin: 10px 0 0;
+            opacity: 0.9;
+        }
+        
+        nav {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        
+        nav h2 {
+            margin-top: 0;
+            color: var(--primary-color);
+        }
+        
+        nav ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 10px;
+        }
+        
+        nav ul li a {
+            display: block;
+            padding: 10px 15px;
+            background: var(--background-color);
+            border-radius: 5px;
+            text-decoration: none;
+            color: var(--primary-color);
+            transition: all 0.3s;
+        }
+        
+        nav ul li a:hover {
+            background: var(--secondary-color);
+            color: white;
+        }
+        
+        main {
+            background: white;
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        
+        section {
+            margin-bottom: 40px;
+            padding-bottom: 30px;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        section:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+        }
+        
+        h2 {
+            color: var(--primary-color);
+            border-bottom: 3px solid var(--secondary-color);
+            padding-bottom: 10px;
+        }
+        
+        h3 {
+            color: var(--secondary-color);
+        }
+        
+        h4 {
+            color: #666;
+        }
+        
+        pre {
+            background: var(--code-bg);
+            padding: 20px;
+            border-radius: 5px;
+            overflow-x: auto;
+            border-left: 4px solid var(--secondary-color);
+        }
+        
+        code {
+            font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+            font-size: 0.9em;
+        }
+        
+        :not(pre) > code {
+            background: var(--code-bg);
+            padding: 2px 6px;
+            border-radius: 3px;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+        
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        th {
+            background: var(--primary-color);
+            color: white;
+        }
+        
+        tr:hover {
+            background: var(--background-color);
+        }
+        
+        .tip {
+            background: #d4edda;
+            border-left: 4px solid #28a745;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 0 5px 5px 0;
+        }
+        
+        .warning {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 0 5px 5px 0;
+        }
+        
+        .danger {
+            background: #f8d7da;
+            border-left: 4px solid #dc3545;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 0 5px 5px 0;
+        }
+        
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+        
+        .feature-card {
+            background: var(--background-color);
+            padding: 20px;
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+        }
+        
+        .feature-card h4 {
+            margin-top: 0;
+            color: var(--secondary-color);
+        }
+        
+        .keyboard-shortcut {
+            display: inline-block;
+            background: #333;
+            color: white;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-family: monospace;
+            font-size: 0.9em;
+        }
+        
+        footer {
+            margin-top: 30px;
+            text-align: center;
+            color: #666;
+            padding: 20px;
+        }
+        
+        @media (max-width: 768px) {
+            body {
+                padding: 10px;
+            }
+            
+            header {
+                padding: 20px;
+            }
+            
+            main {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>🔭 Radio-Optical Overlay</h1>
+    <p>User Guide and Documentation - Version 1.0.0</p>
+</header>
+
+<nav>
+    <h2>📑 Table of Contents</h2>
+    <ul>
+        <li><a href="#introduction">Introduction</a></li>
+        <li><a href="#installation">Installation</a></li>
+        <li><a href="#interface">User Interface</a></li>
+        <li><a href="#workflow">Basic Workflow</a></li>
+        <li><a href="#surveys">Survey Information</a></li>
+        <li><a href="#technical">Technical Details</a></li>
+        <li><a href="#shortcuts">Keyboard Shortcuts</a></li>
+        <li><a href="#troubleshooting">Troubleshooting</a></li>
+        <li><a href="#cli">Command-Line Usage</a></li>
+        <li><a href="#api">API Reference</a></li>
+    </ul>
+</nav>
+
+<main>
+
+<!-- ============================================================== -->
+<section id="introduction">
+    <h2>1. Introduction</h2>
+    
+    <h3>Overview</h3>
+    <p>
+        Radio-Optical Overlay is a PyQt6-based desktop application designed for creating 
+        beautiful overlays of radio astronomy images on optical/infrared survey backgrounds. 
+        The application is specifically designed for <strong>public outreach</strong> while 
+        maintaining <strong>scientific accuracy</strong>.
+    </p>
+    
+    <div class="feature-grid">
+        <div class="feature-card">
+            <h4>📁 FITS Support</h4>
+            <p>Load 2D, 3D, and 4D radio FITS files with automatic WCS extraction</p>
+        </div>
+        <div class="feature-card">
+            <h4>🌐 Survey Data</h4>
+            <p>Fetch optical backgrounds from SDSS, 2MASS, PanSTARRS, DSS, and WISE</p>
+        </div>
+        <div class="feature-card">
+            <h4>🎨 Visualizations</h4>
+            <p>Heatmap (default) and contour overlays with customizable colors</p>
+        </div>
+        <div class="feature-card">
+            <h4>💾 Export</h4>
+            <p>PNG, JPEG, PDF, and FITS with WCS preservation</p>
+        </div>
+        <div class="feature-card">
+            <h4>🧭 Annotations</h4>
+            <p>Coordinate grid with labels, N-E compass, scalebar, beam ellipse</p>
+        </div>
+        <div class="feature-card">
+            <h4>⚙️ Customization</h4>
+            <p>Adjustable grid styles, heatmap sigma ranges, multiple colormaps</p>
+        </div>
+    </div>
+    
+    <h3>Target Audience</h3>
+    <ul>
+        <li>Astronomers creating outreach materials</li>
+        <li>Science communicators and educators</li>
+        <li>Planetarium and museum staff</li>
+        <li>Graduate students learning radio astronomy visualization</li>
+    </ul>
+    
+    <h3>System Requirements</h3>
+    <ul>
+        <li>Python 3.9 or higher</li>
+        <li>Operating System: Linux, macOS, or Windows</li>
+        <li>Internet connection (for fetching survey data)</li>
+        <li>Minimum 4 GB RAM (8 GB recommended for large images)</li>
+    </ul>
+</section>
+
+<!-- ============================================================== -->
+<section id="installation">
+    <h2>2. Installation</h2>
+    
+    <h3>Installing Python Dependencies</h3>
+    <p>Navigate to the application directory and install required packages:</p>
+    
+    <pre><code>cd radio-optical-overlay
+pip install -r requirements.txt</code></pre>
+    
+    <h3>Required Packages</h3>
+    
+    <table>
+        <thead>
+            <tr>
+                <th>Package</th>
+                <th>Version</th>
+                <th>Purpose</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr><td>PyQt6</td><td>≥6.4</td><td>User interface framework</td></tr>
+            <tr><td>numpy</td><td>≥1.21</td><td>Numerical operations</td></tr>
+            <tr><td>scipy</td><td>≥1.7</td><td>Scientific computing</td></tr>
+            <tr><td>astropy</td><td>≥5.0</td><td>FITS I/O, WCS, coordinates</td></tr>
+            <tr><td>astroquery</td><td>≥0.4</td><td>Survey data fetching</td></tr>
+            <tr><td>Pillow</td><td>≥9.0</td><td>Image export</td></tr>
+            <tr><td>matplotlib</td><td>≥3.5</td><td>Contour plotting</td></tr>
+            <tr><td>reproject</td><td>≥0.9</td><td>WCS reprojection</td></tr>
+            <tr><td>photutils</td><td>≥1.5</td><td>Photometry utilities</td></tr>
+        </tbody>
+    </table>
+    
+    <h3>Launching the Application</h3>
+    <pre><code>python main.py</code></pre>
+</section>
+
+<!-- ============================================================== -->
+<section id="interface">
+    <h2>3. User Interface</h2>
+    
+    <h3>Main Window Layout</h3>
+    <p>The application window is divided into three main areas:</p>
+    <ol>
+        <li><strong>Menu Bar and Toolbar</strong>: Access to file operations, view controls, and export functions</li>
+        <li><strong>Image Viewer</strong>: Central area displaying the overlay image with interactive controls</li>
+        <li><strong>Control Panel</strong>: Right sidebar containing all adjustment controls</li>
+    </ol>
+    
+    <h3>Menu Bar</h3>
+    
+    <h4>File Menu</h4>
+    <ul>
+        <li><strong>Open Radio FITS...</strong> (<span class="keyboard-shortcut">Ctrl+O</span>): Load a radio FITS image</li>
+        <li><strong>Export Image...</strong> (<span class="keyboard-shortcut">Ctrl+E</span>): Open export dialog with options</li>
+        <li><strong>Quick Export</strong>: Submenu for quick export to PNG, PDF, or FITS</li>
+        <li><strong>Quit</strong> (<span class="keyboard-shortcut">Ctrl+Q</span>): Exit the application</li>
+    </ul>
+    
+    <h4>View Menu</h4>
+    <ul>
+        <li><strong>Fit to Window</strong> (<span class="keyboard-shortcut">Ctrl+0</span>): Fit image to window size</li>
+        <li><strong>Reset View</strong> (<span class="keyboard-shortcut">Ctrl+R</span>): Reset zoom and pan</li>
+        <li><strong>Show Grid</strong> (<span class="keyboard-shortcut">G</span>): Toggle coordinate grid overlay</li>
+        <li><strong>Show Scalebar</strong>: Toggle scale bar display</li>
+        <li><strong>Show Beam</strong>: Toggle beam ellipse display</li>
+    </ul>
+    
+    <h3>Control Panel Sections</h3>
+    
+    <h4>Radio Image Section</h4>
+    <p>Displays information about the loaded radio FITS file:</p>
+    <ul>
+        <li>File name</li>
+        <li>Center coordinates (RA, Dec)</li>
+        <li>Field of view</li>
+        <li>RMS noise level</li>
+    </ul>
+    
+    <h4>Optical Background Section</h4>
+    <ul>
+        <li><strong>Survey</strong>: Select from SDSS, 2MASS, PanSTARRS, DSS, WISE</li>
+        <li><strong>Fetch Background</strong>: Download survey data</li>
+        <li><strong>Stretch</strong>: Image stretch algorithm (asinh, linear, log, sqrt, histogram)</li>
+        <li><strong>Q</strong>: Asinh stretch softening parameter (1-20)</li>
+    </ul>
+    
+    <h4>Radio Overlay Section</h4>
+    <ul>
+        <li><strong>Show Contours</strong>: Enable contour overlay</li>
+        <li><strong>Contour Color</strong>: Select contour line color</li>
+        <li><strong>Line Width</strong>: Contour line thickness (0.5-5.0)</li>
+        <li><strong>Edit Levels...</strong>: Customize contour sigma levels</li>
+        <li><strong>Show Negative</strong>: Display negative contours (dashed lines)</li>
+        <li><strong>Show Heatmap</strong>: Enable semi-transparent heatmap overlay (default: enabled)</li>
+        <li><strong>Colormap</strong>: Select heatmap color scheme</li>
+        <li><strong>Min (σ)</strong>: Minimum sigma level for heatmap (0.3-9.5)</li>
+        <li><strong>Max (σ)</strong>: Maximum sigma level for heatmap (0.5-10, must be > min)</li>
+        <li><strong>Opacity</strong>: Heatmap transparency (0-100%)</li>
+        <li><strong>Smoothing</strong>: Gaussian smoothing kernel size</li>
+    </ul>
+    
+    <h4>Annotations Section</h4>
+    <ul>
+        <li><strong>Coordinate Grid</strong>: Toggle RA/Dec grid lines with axis labels</li>
+        <li><strong>Grid Color/Width/Style</strong>: Customize grid appearance</li>
+        <li><strong>Scale Bar</strong>: Toggle angular size indicator</li>
+        <li><strong>Beam Ellipse</strong>: Toggle synthesized beam display</li>
+        <li><strong>N-E Compass</strong>: Toggle North-East direction marker</li>
+        <li><strong>Add Label...</strong>: Add custom text annotations</li>
+    </ul>
+</section>
+
+<!-- ============================================================== -->
+<section id="workflow">
+    <h2>4. Basic Workflow</h2>
+    
+    <h3>Step 1: Load Radio Image</h3>
+    <ol>
+        <li>Click <strong>File → Open Radio FITS...</strong> or the 📂 icon</li>
+        <li>Navigate to and select your radio FITS file</li>
+        <li>The application will automatically:
+            <ul>
+                <li>Extract WCS (World Coordinate System) information</li>
+                <li>Calculate field of view and center coordinates</li>
+                <li>Detect beam parameters (if present in header)</li>
+                <li>Estimate RMS noise level</li>
+            </ul>
+        </li>
+    </ol>
+    
+    <div class="tip">
+        <strong>💡 Supported FITS formats:</strong>
+        <ul>
+            <li>2D images (RA, Dec)</li>
+            <li>3D cubes (RA, Dec, Frequency or Stokes)</li>
+            <li>4D cubes (RA, Dec, Frequency, Stokes) - common for radio continuum</li>
+        </ul>
+        For 3D/4D cubes, the first frequency and Stokes channel are automatically extracted.
+    </div>
+    
+    <h3>Step 2: Fetch Optical Background</h3>
+    <ol>
+        <li>Select the desired survey from the dropdown (default: SDSS)</li>
+        <li>Click <strong>Fetch Background</strong></li>
+        <li>Wait for the download to complete</li>
+    </ol>
+    
+    <p>The application will automatically:</p>
+    <ul>
+        <li>Match the field of view to your radio image</li>
+        <li>Download appropriate survey bands</li>
+        <li>Create a color composite using the Lupton algorithm</li>
+        <li>Reproject the radio data to match the optical WCS</li>
+    </ul>
+    
+    <h3>Step 3: Adjust Overlay Settings</h3>
+    
+    <h4>Contour Overlay</h4>
+    <ol>
+        <li>Enable "Show Contours" checkbox</li>
+        <li>Adjust contour color (default: cyan)</li>
+        <li>Modify line width if needed</li>
+        <li>Click "Edit Levels..." to customize sigma levels</li>
+    </ol>
+    
+    <p>Default contour levels are at 3σ, 5σ, 10σ, 20σ, 50σ, and 100σ.</p>
+    
+    <h4>Heatmap Overlay</h4>
+    <ol>
+        <li>Enable "Show Heatmap" checkbox</li>
+        <li>Select a colormap (recommended: hot, inferno, plasma)</li>
+        <li>Adjust opacity slider</li>
+    </ol>
+    
+    <h3>Step 4: Add Annotations</h3>
+    <ul>
+        <li><strong>Coordinate Grid</strong>: Enable to show RA/Dec lines</li>
+        <li><strong>Scale Bar</strong>: Shows angular size (auto-calculated)</li>
+        <li><strong>Beam Ellipse</strong>: Displays synthesized beam (lower-left corner)</li>
+        <li><strong>Custom Labels</strong>: Click "Add Label..." for text annotations</li>
+    </ul>
+    
+    <h3>Step 5: Export</h3>
+    
+    <h4>Quick Export</h4>
+    <p>Use the quick export buttons for immediate output:</p>
+    <ul>
+        <li><strong>PNG</strong>: Raster image, good for web/presentations</li>
+        <li><strong>PDF</strong>: Vector graphics with WCS axes</li>
+        <li><strong>FITS</strong>: Preserves WCS information</li>
+    </ul>
+    
+    <h4>Advanced Export</h4>
+    <p>Click <strong>File → Export Image...</strong> for additional options:</p>
+    <ul>
+        <li>Output format selection</li>
+        <li>DPI/resolution control</li>
+        <li>JPEG quality settings</li>
+        <li>Include/exclude annotations</li>
+        <li>Add title text</li>
+    </ul>
+</section>
+
+<!-- ============================================================== -->
+<section id="surveys">
+    <h2>5. Survey Information</h2>
+    
+    <table>
+        <thead>
+            <tr>
+                <th>Survey</th>
+                <th>Bands</th>
+                <th>Coverage</th>
+                <th>Best For</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>SDSS</td>
+                <td>u, g, r, i, z</td>
+                <td>~14,000 sq deg (North)</td>
+                <td>Deep optical, extragalactic</td>
+            </tr>
+            <tr>
+                <td>PanSTARRS</td>
+                <td>g, r, i, z, y</td>
+                <td>3π (Dec > -30°)</td>
+                <td>Wide optical coverage</td>
+            </tr>
+            <tr>
+                <td>2MASS</td>
+                <td>J, H, K</td>
+                <td>Full sky</td>
+                <td>Near-infrared, dusty regions</td>
+            </tr>
+            <tr>
+                <td>DSS</td>
+                <td>Blue, Red</td>
+                <td>Full sky</td>
+                <td>Historical reference, gap filling</td>
+            </tr>
+            <tr>
+                <td>WISE</td>
+                <td>W1-W4</td>
+                <td>Full sky</td>
+                <td>Mid-infrared, star formation</td>
+            </tr>
+        </tbody>
+    </table>
+    
+    <h3>Band Mappings for Color Composites</h3>
+    <p>Each survey uses specific bands for the RGB color composite:</p>
+    <ul>
+        <li><strong>SDSS</strong>: i (red), r (green), g (blue)</li>
+        <li><strong>PanSTARRS</strong>: i (red), r (green), g (blue)</li>
+        <li><strong>2MASS</strong>: K (red), H (green), J (blue)</li>
+        <li><strong>DSS</strong>: DSS2-R (red), DSS (green), DSS2-B (blue)</li>
+        <li><strong>WISE</strong>: W3 (red), W2 (green), W1 (blue)</li>
+    </ul>
+</section>
+
+<!-- ============================================================== -->
+<section id="technical">
+    <h2>6. Technical Details</h2>
+    
+    <h3>Color Compositing Algorithm</h3>
+    <p>
+        The application uses the <strong>Lupton et al. (2004)</strong> algorithm for creating color 
+        composites. This method preserves color information across a wide dynamic 
+        range while producing aesthetically pleasing images.
+    </p>
+    
+    <p>The algorithm applies an asinh stretch to the intensity:</p>
+    <pre><code>f(I) = arcsinh(Q · I / stretch) / (Q · arcsinh(Q / stretch))</code></pre>
+    
+    <p>where <code>Q</code> is the softening parameter (default: 8) and <code>stretch</code> controls 
+    the linear stretch factor (default: 5).</p>
+    
+    <h3>Contour Level Calculation</h3>
+    <p>Contour levels are calculated based on the estimated RMS noise:</p>
+    <pre><code>Level_i = σ_i × RMS</code></pre>
+    
+    <p>The RMS is estimated from the image corners using the Median Absolute Deviation (MAD):</p>
+    <pre><code>RMS ≈ 1.4826 × median(|x - median(x)|)</code></pre>
+    
+    <h3>WCS Handling</h3>
+    <ul>
+        <li>Uses <code>astropy.wcs</code> for all coordinate transformations</li>
+        <li>Uses <code>reproject</code> for aligning radio to optical WCS</li>
+        <li>Supports common projections (TAN, SIN, ARC, etc.)</li>
+        <li>Handles 4D FITS cubes by extracting 2D celestial slice</li>
+    </ul>
+    
+    <h3>4D FITS Cube Handling</h3>
+    <p>Radio continuum images are often stored as 4D cubes with dimensions:</p>
+    <ol>
+        <li>RA (Right Ascension)</li>
+        <li>Dec (Declination)</li>
+        <li>Frequency</li>
+        <li>Stokes parameter (I, Q, U, V)</li>
+    </ol>
+    <p>The application automatically:</p>
+    <ul>
+        <li>Detects the dimensionality</li>
+        <li>Squeezes single-element dimensions</li>
+        <li>Extracts the first frequency/Stokes slice if multiple exist</li>
+        <li>Creates a proper 2D celestial WCS</li>
+    </ul>
+</section>
+
+<!-- ============================================================== -->
+<section id="shortcuts">
+    <h2>7. Keyboard Shortcuts</h2>
+    
+    <table>
+        <thead>
+            <tr>
+                <th>Shortcut</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr><td><span class="keyboard-shortcut">Ctrl+O</span></td><td>Open FITS file</td></tr>
+            <tr><td><span class="keyboard-shortcut">Ctrl+E</span></td><td>Export image</td></tr>
+            <tr><td><span class="keyboard-shortcut">Ctrl+0</span></td><td>Fit to window</td></tr>
+            <tr><td><span class="keyboard-shortcut">Ctrl+R</span></td><td>Reset view</td></tr>
+            <tr><td><span class="keyboard-shortcut">G</span></td><td>Toggle grid</td></tr>
+            <tr><td><span class="keyboard-shortcut">F5</span></td><td>Refresh overlay</td></tr>
+            <tr><td><span class="keyboard-shortcut">+</span> / <span class="keyboard-shortcut">=</span></td><td>Zoom in</td></tr>
+            <tr><td><span class="keyboard-shortcut">-</span></td><td>Zoom out</td></tr>
+            <tr><td><span class="keyboard-shortcut">0</span></td><td>Reset zoom to 100%</td></tr>
+            <tr><td>Mouse wheel</td><td>Zoom in/out at cursor</td></tr>
+            <tr><td>Left-drag</td><td>Pan image</td></tr>
+        </tbody>
+    </table>
+</section>
+
+<!-- ============================================================== -->
+<section id="troubleshooting">
+    <h2>8. Troubleshooting</h2>
+    
+    <h3>"Failed to load FITS file" Error</h3>
+    <div class="warning">
+        <ul>
+            <li>Ensure the file is a valid FITS image</li>
+            <li>Check that the file contains valid WCS information</li>
+            <li>For 4D cubes, verify CTYPE keywords are present</li>
+            <li>The file may be compressed - try uncompressing first</li>
+        </ul>
+    </div>
+    
+    <h3>Survey Data Fetch Fails</h3>
+    <div class="warning">
+        <ul>
+            <li>Check your internet connection</li>
+            <li>The target may be outside survey coverage</li>
+            <li>Try an alternative survey (DSS has full-sky coverage)</li>
+            <li>The server may be temporarily unavailable - try again later</li>
+        </ul>
+    </div>
+    
+    <h3>No Contours Visible</h3>
+    <div class="warning">
+        <ul>
+            <li>Peak flux may be below 3σ threshold</li>
+            <li>Edit contour levels to use lower sigma values</li>
+            <li>Check that contours are enabled</li>
+            <li>Verify the radio data was properly reprojected</li>
+        </ul>
+    </div>
+    
+    <h3>Image Appears Mostly Black/White</h3>
+    <div class="warning">
+        <ul>
+            <li>Adjust the Q parameter (lower values = more stretch)</li>
+            <li>Try different stretch algorithms (asinh, log, sqrt)</li>
+            <li>Check image statistics</li>
+        </ul>
+    </div>
+    
+    <h3>Application Crashes on Large Images</h3>
+    <div class="danger">
+        <ul>
+            <li>Try reducing the output pixel size</li>
+            <li>Close other applications to free memory</li>
+            <li>Consider downsampling the input FITS file</li>
+        </ul>
+    </div>
+</section>
+
+<!-- ============================================================== -->
+<section id="cli">
+    <h2>9. Command-Line Usage</h2>
+    
+    <p>For batch processing, use the command-line script:</p>
+    
+    <pre><code>python examples/basic_overlay.py radio.fits output.png \
+    --survey SDSS \
+    --contours \
+    --color cyan \
+    --dpi 300</code></pre>
+    
+    <h3>Command-Line Options</h3>
+    
+    <pre><code>usage: basic_overlay.py [-h] [--survey {SDSS,2MASS,PanSTARRS,DSS,WISE}]
+                        [--contours] [--no-contours] [--heatmap]
+                        [--color COLOR] [--dpi DPI]
+                        fits_file output
+
+positional arguments:
+  fits_file            Input radio FITS file
+  output               Output image file
+
+optional arguments:
+  --survey             Background survey (default: SDSS)
+  --contours           Show contour overlay (default)
+  --no-contours        Disable contour overlay
+  --heatmap            Show heatmap overlay
+  --color              Contour color (default: cyan)
+  --dpi                Output DPI (default: 150)</code></pre>
+    
+    <h3>Batch Processing Example</h3>
+    <pre><code>#!/bin/bash
+# Process multiple FITS files
+
+for fits in *.fits; do
+    output="${fits%.fits}_overlay.png"
+    python examples/basic_overlay.py "$fits" "$output" \
+        --survey 2MASS --dpi 300
+done</code></pre>
+</section>
+
+<!-- ============================================================== -->
+<section id="api">
+    <h2>10. API Reference</h2>
+    
+    <h3>FITSHandler</h3>
+    <pre><code>from core.fits_handler import FITSHandler
+
+handler = FITSHandler()
+radio_data = handler.load_fits('radio.fits')
+
+# Access data
+print(radio_data.data.shape)       # Image array shape
+print(radio_data.center_coord)     # SkyCoord of center
+print(radio_data.fov_deg)          # (width, height) in degrees
+print(radio_data.rms)              # Estimated RMS noise
+print(radio_data.beam_major)       # Beam major axis (arcsec)
+print(radio_data.frequency)        # Observation frequency (Hz)
+print(radio_data.stokes)           # Stokes parameter (I, Q, U, V)</code></pre>
+    
+    <h3>SurveyFetcher</h3>
+    <pre><code>from core.survey_fetcher import SurveyFetcher
+from astropy.coordinates import SkyCoord
+
+fetcher = SurveyFetcher()
+
+# Get available surveys
+surveys = fetcher.get_available_surveys()
+print(surveys)  # ['SDSS', '2MASS', 'PanSTARRS', 'DSS', 'WISE']
+
+# Fetch RGB bands
+optical = fetcher.fetch_rgb_bands(
+    center=SkyCoord('12h30m', '+45d', frame='icrs'),
+    fov=(1.0, 1.0),       # degrees
+    survey='SDSS',
+    pixels=(1024, 1024)
+)
+
+# Access data
+print(optical.red.shape)    # Red channel array
+print(optical.wcs)          # WCS object
+print(optical.bands)        # ('i', 'r', 'g')</code></pre>
+    
+    <h3>ImageProcessor</h3>
+    <pre><code>from core.image_processor import ImageProcessor
+
+processor = ImageProcessor()
+
+# Create Lupton RGB composite
+rgb = processor.create_lupton_rgb(
+    r=optical.red,
+    g=optical.green, 
+    b=optical.blue,
+    stretch=5.0,
+    Q=8.0
+)
+
+# Reproject data to match WCS
+reprojected = processor.reproject_to_target(
+    data=radio_data.data,
+    input_wcs=radio_data.wcs,
+    target_wcs=optical.wcs,
+    target_shape=rgb.shape[:2]
+)
+
+# Apply stretch to single image
+stretched = processor.stretch_image(data)</code></pre>
+    
+    <h3>OverlayEngine</h3>
+    <pre><code>from core.overlay_engine import OverlayEngine, ContourSettings, HeatmapSettings
+
+engine = OverlayEngine()
+
+# Configure contours
+contour_settings = ContourSettings(
+    enabled=True,
+    color='cyan',
+    sigma_levels=[3, 5, 10, 20, 50],
+    linewidth=1.5,
+    show_negative=True,
+    negative_color='magenta'
+)
+
+# Create contour overlay
+overlay = engine.create_contours_overlay(
+    radio_data=reprojected,
+    rms=radio_data.rms,
+    background_rgb=rgb,
+    settings=contour_settings
+)
+
+# Or create heatmap overlay
+heatmap_settings = HeatmapSettings(
+    enabled=True,
+    colormap='hot',
+    alpha=0.6
+)
+
+overlay = engine.create_heatmap_overlay(
+    radio_data=reprojected,
+    rms=radio_data.rms,
+    background_rgb=rgb,
+    settings=heatmap_settings
+)</code></pre>
+    
+    <h3>ExportHandler</h3>
+    <pre><code>from core.export_handler import ExportHandler
+
+exporter = ExportHandler()
+
+# Export PNG
+exporter.export_png(overlay, 'output.png', dpi=150)
+
+# Export JPEG
+exporter.export_jpeg(overlay, 'output.jpg', quality=95, dpi=150)
+
+# Export PDF with WCS axes
+exporter.export_pdf(overlay, 'output.pdf', wcs=optical.wcs, dpi=300)
+
+# Export FITS with WCS
+exporter.export_fits(overlay, 'output.fits', wcs=optical.wcs)
+
+# Publication-quality export
+exporter.export_publication(
+    image=overlay,
+    filepath='publication.pdf',
+    wcs=optical.wcs,
+    beam=(bmaj, bmin, bpa),
+    scalebar_arcsec=60,
+    title='Radio Galaxy Overlay',
+    dpi=300
+)</code></pre>
+</section>
+
+</main>
+
+<footer>
+    <p>Radio-Optical Overlay Documentation - Version 1.0.0</p>
+    <p>Author: Yogesh Wadadekar | Released under the GPL-3.0 License</p>
+</footer>
+
+</body>
+</html>

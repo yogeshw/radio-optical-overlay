@@ -1,0 +1,610 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{hyperref}
+\usepackage{booktabs}
+\usepackage{fancyhdr}
+\usepackage{tocloft}
+\usepackage{titlesec}
+\usepackage{enumitem}
+
+% Define colors
+\definecolor{codegreen}{rgb}{0,0.6,0}
+\definecolor{codegray}{rgb}{0.5,0.5,0.5}
+\definecolor{codepurple}{rgb}{0.58,0,0.82}
+\definecolor{backcolour}{rgb}{0.95,0.95,0.92}
+\definecolor{darkblue}{rgb}{0.0,0.0,0.6}
+
+% Code listing style
+\lstdefinestyle{mystyle}{
+    backgroundcolor=\color{backcolour},   
+    commentstyle=\color{codegreen},
+    keywordstyle=\color{darkblue},
+    numberstyle=\tiny\color{codegray},
+    stringstyle=\color{codepurple},
+    basicstyle=\ttfamily\footnotesize,
+    breakatwhitespace=false,         
+    breaklines=true,                 
+    captionpos=b,                    
+    keepspaces=true,                 
+    numbers=left,                    
+    numbersep=5pt,                  
+    showspaces=false,                
+    showstringspaces=false,
+    showtabs=false,                  
+    tabsize=2,
+    frame=single
+}
+\lstset{style=mystyle}
+
+% Hyperref setup
+\hypersetup{
+    colorlinks=true,
+    linkcolor=darkblue,
+    filecolor=magenta,      
+    urlcolor=blue,
+    pdftitle={Radio-Optical Overlay User Guide},
+    pdfauthor={Yogesh Wadadekar},
+}
+
+% Header/Footer
+\pagestyle{fancy}
+\fancyhf{}
+\rhead{Radio-Optical Overlay}
+\lhead{User Guide}
+\rfoot{Page \thepage}
+
+\title{
+    \vspace{-1cm}
+    {\Huge\bfseries Radio-Optical Overlay}\\[0.5cm]
+    {\Large User Guide and Documentation}\\[1cm]
+    {\large Version 1.0.0}
+}
+\author{Yogesh Wadadekar}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+\tableofcontents
+\newpage
+
+%==============================================================================
+\section{Introduction}
+%==============================================================================
+
+\subsection{Overview}
+
+Radio-Optical Overlay is a PyQt6-based desktop application designed for creating 
+beautiful overlays of radio astronomy images on optical/infrared survey backgrounds. 
+The application is specifically designed for public outreach while maintaining 
+scientific accuracy.
+
+Key features include:
+\begin{itemize}
+    \item Support for standard radio astronomy FITS files (2D, 3D, and 4D)
+    \item Automatic fetching of optical backgrounds from major surveys (2MASS, SDSS, PanSTARRS, DSS, WISE)
+    \item Heatmap overlay (default) with adjustable sigma range
+    \item Contour overlay with customizable sigma-based levels
+    \item Interactive zoom, pan, and coordinate display
+    \item Coordinate grid with RA/Dec axis labels
+    \item N-E compass direction marker
+    \item Publication-quality export with WCS preservation
+\end{itemize}
+
+\subsection{Target Audience}
+
+This software is intended for:
+\begin{itemize}
+    \item Astronomers creating outreach materials
+    \item Science communicators and educators
+    \item Planetarium and museum staff
+    \item Graduate students learning radio astronomy visualization
+\end{itemize}
+
+\subsection{System Requirements}
+
+\begin{itemize}
+    \item Python 3.9 or higher
+    \item Operating System: Linux, macOS, or Windows
+    \item Internet connection (for fetching survey data)
+    \item Minimum 4 GB RAM (8 GB recommended for large images)
+\end{itemize}
+
+%==============================================================================
+\section{Installation}
+%==============================================================================
+
+\subsection{Installing Python Dependencies}
+
+Navigate to the application directory and install required packages:
+
+\begin{lstlisting}[language=bash]
+cd radio-optical-overlay
+pip install -r requirements.txt
+\end{lstlisting}
+
+\subsection{Required Packages}
+
+The following Python packages are required:
+
+\begin{table}[h]
+\centering
+\begin{tabular}{lll}
+\toprule
+\textbf{Package} & \textbf{Version} & \textbf{Purpose} \\
+\midrule
+PyQt6 & $\geq$6.4 & User interface framework \\
+numpy & $\geq$1.21 & Numerical operations \\
+scipy & $\geq$1.7 & Scientific computing \\
+astropy & $\geq$5.0 & FITS I/O, WCS, coordinates \\
+astroquery & $\geq$0.4 & Survey data fetching \\
+Pillow & $\geq$9.0 & Image export \\
+matplotlib & $\geq$3.5 & Contour plotting \\
+reproject & $\geq$0.9 & WCS reprojection \\
+photutils & $\geq$1.5 & Photometry utilities \\
+\bottomrule
+\end{tabular}
+\caption{Required Python packages}
+\end{table}
+
+\subsection{Launching the Application}
+
+\begin{lstlisting}[language=bash]
+python main.py
+\end{lstlisting}
+
+%==============================================================================
+\section{User Interface}
+%==============================================================================
+
+\subsection{Main Window Layout}
+
+The application window is divided into three main areas:
+
+\begin{enumerate}
+    \item \textbf{Menu Bar and Toolbar}: Access to file operations, view controls, and export functions
+    \item \textbf{Image Viewer}: Central area displaying the overlay image with interactive controls
+    \item \textbf{Control Panel}: Right sidebar containing all adjustment controls
+\end{enumerate}
+
+\subsection{Menu Bar}
+
+\subsubsection{File Menu}
+\begin{itemize}
+    \item \textbf{Open Radio FITS...} (Ctrl+O): Load a radio FITS image
+    \item \textbf{Export Image...} (Ctrl+E): Open export dialog with options
+    \item \textbf{Quick Export}: Submenu for quick export to PNG, PDF, or FITS
+    \item \textbf{Quit} (Ctrl+Q): Exit the application
+\end{itemize}
+
+\subsubsection{View Menu}
+\begin{itemize}
+    \item \textbf{Fit to Window} (Ctrl+0): Fit image to window size
+    \item \textbf{Reset View} (Ctrl+R): Reset zoom and pan
+    \item \textbf{Show Grid} (G): Toggle coordinate grid overlay
+    \item \textbf{Show Scalebar}: Toggle scale bar display
+    \item \textbf{Show Beam}: Toggle beam ellipse display
+\end{itemize}
+
+\subsubsection{Overlay Menu}
+\begin{itemize}
+    \item \textbf{Refresh Overlay} (F5): Recalculate and redraw overlay
+    \item \textbf{Edit Contour Levels...}: Open contour level editor
+\end{itemize}
+
+\subsection{Control Panel Sections}
+
+\subsubsection{Radio Image Section}
+Displays information about the loaded radio FITS file:
+\begin{itemize}
+    \item File name
+    \item Center coordinates (RA, Dec)
+    \item Field of view
+    \item RMS noise level
+\end{itemize}
+
+\subsubsection{Optical Background Section}
+Controls for fetching and displaying the optical background:
+\begin{itemize}
+    \item \textbf{Survey}: Select from SDSS, 2MASS, PanSTARRS, DSS, WISE
+    \item \textbf{Fetch Background}: Download survey data
+    \item \textbf{Stretch}: Image stretch algorithm (asinh, linear, log, sqrt, histogram)
+    \item \textbf{Q}: Asinh stretch softening parameter
+\end{itemize}
+
+\subsubsection{Radio Overlay Section}
+Controls for the radio data visualization:
+\begin{itemize}
+    \item \textbf{Show Heatmap}: Enable semi-transparent heatmap overlay (default: enabled)
+    \item \textbf{Colormap}: Select heatmap color scheme
+    \item \textbf{Min ($\sigma$)}: Minimum sigma level (0.3--9.5)
+    \item \textbf{Max ($\sigma$)}: Maximum sigma level (0.5--10, must be $>$ min)
+    \item \textbf{Opacity}: Heatmap transparency
+    \item \textbf{Show Contours}: Enable contour overlay
+    \item \textbf{Contour Color}: Select contour line color
+    \item \textbf{Line Width}: Contour line thickness
+    \item \textbf{Edit Levels...}: Customize contour sigma levels
+    \item \textbf{Show Negative}: Display negative contours (dashed)
+    \item \textbf{Smoothing}: Gaussian smoothing kernel size
+\end{itemize}
+
+\subsubsection{Annotations Section}
+\begin{itemize}
+    \item \textbf{Coordinate Grid}: Toggle RA/Dec grid lines with axis labels
+    \item \textbf{Grid Color/Width/Style}: Customize grid appearance
+    \item \textbf{Scale Bar}: Toggle angular size indicator
+    \item \textbf{Beam Ellipse}: Toggle synthesized beam display
+    \item \textbf{N-E Compass}: Toggle North-East direction marker
+    \item \textbf{Add Label...}: Add custom text annotations
+\end{itemize}
+
+\subsubsection{Export Section}
+\begin{itemize}
+    \item Quick export buttons (PNG, PDF, FITS)
+    \item DPI setting for output resolution
+\end{itemize}
+
+%==============================================================================
+\section{Basic Workflow}
+%==============================================================================
+
+\subsection{Step 1: Load Radio Image}
+
+\begin{enumerate}
+    \item Click \textbf{File $\rightarrow$ Open Radio FITS...} or the folder icon
+    \item Navigate to and select your radio FITS file
+    \item The application will:
+    \begin{itemize}
+        \item Extract WCS (World Coordinate System) information
+        \item Calculate field of view and center coordinates
+        \item Detect beam parameters (if present in header)
+        \item Estimate RMS noise level
+    \end{itemize}
+\end{enumerate}
+
+\textbf{Supported FITS formats:}
+\begin{itemize}
+    \item 2D images (RA, Dec)
+    \item 3D cubes (RA, Dec, Frequency or Stokes)
+    \item 4D cubes (RA, Dec, Frequency, Stokes)
+\end{itemize}
+
+For 3D/4D cubes, the first frequency and Stokes channel are automatically extracted.
+
+\subsection{Step 2: Fetch Optical Background}
+
+\begin{enumerate}
+    \item Select the desired survey from the dropdown (default: SDSS)
+    \item Click \textbf{Fetch Background}
+    \item Wait for the download to complete
+\end{enumerate}
+
+The application will automatically:
+\begin{itemize}
+    \item Match the field of view to your radio image
+    \item Download appropriate survey bands
+    \item Create a color composite using the Lupton algorithm
+    \item Reproject the radio data to match the optical WCS
+\end{itemize}
+
+\subsection{Step 3: Adjust Overlay Settings}
+
+\subsubsection{Contour Overlay}
+\begin{enumerate}
+    \item Enable ``Show Contours'' checkbox
+    \item Adjust contour color (default: cyan)
+    \item Modify line width if needed
+    \item Click ``Edit Levels...'' to customize sigma levels
+\end{enumerate}
+
+Default contour levels are at 3$\sigma$, 5$\sigma$, 10$\sigma$, 20$\sigma$, 50$\sigma$, and 100$\sigma$.
+
+\subsubsection{Heatmap Overlay}
+\begin{enumerate}
+    \item Enable ``Show Heatmap'' checkbox
+    \item Select a colormap (recommended: hot, inferno, plasma)
+    \item Adjust opacity slider
+\end{enumerate}
+
+\subsection{Step 4: Add Annotations}
+
+\begin{itemize}
+    \item \textbf{Coordinate Grid}: Enable to show RA/Dec lines
+    \item \textbf{Scale Bar}: Shows angular size (auto-calculated)
+    \item \textbf{Beam Ellipse}: Displays synthesized beam (lower-left corner)
+    \item \textbf{Custom Labels}: Click ``Add Label...'' for text annotations
+\end{itemize}
+
+\subsection{Step 5: Export}
+
+\subsubsection{Quick Export}
+Use the quick export buttons for immediate output:
+\begin{itemize}
+    \item \textbf{PNG}: Raster image, good for web/presentations
+    \item \textbf{PDF}: Vector graphics with WCS axes
+    \item \textbf{FITS}: Preserves WCS information
+\end{itemize}
+
+\subsubsection{Advanced Export}
+Click \textbf{File $\rightarrow$ Export Image...} for additional options:
+\begin{itemize}
+    \item Output format selection
+    \item DPI/resolution control
+    \item JPEG quality settings
+    \item Include/exclude annotations
+    \item Add title text
+\end{itemize}
+
+%==============================================================================
+\section{Survey Information}
+%==============================================================================
+
+\begin{table}[h]
+\centering
+\begin{tabular}{lllp{5cm}}
+\toprule
+\textbf{Survey} & \textbf{Bands} & \textbf{Coverage} & \textbf{Best For} \\
+\midrule
+SDSS & u, g, r, i, z & 14,000 sq deg (N) & Deep optical, extragalactic \\
+PanSTARRS & g, r, i, z, y & 3$\pi$ (Dec $>$ $-$30°) & Wide optical coverage \\
+2MASS & J, H, K & Full sky & Near-infrared, dusty regions \\
+DSS & Blue, Red & Full sky & Historical reference, gaps \\
+WISE & W1--W4 & Full sky & Mid-infrared, star formation \\
+\bottomrule
+\end{tabular}
+\caption{Available optical/IR surveys}
+\end{table}
+
+\subsection{Band Mappings for Color Composites}
+
+Each survey uses specific bands for the RGB color composite:
+
+\begin{itemize}
+    \item \textbf{SDSS}: i (red), r (green), g (blue)
+    \item \textbf{PanSTARRS}: i (red), r (green), g (blue)
+    \item \textbf{2MASS}: K (red), H (green), J (blue)
+    \item \textbf{DSS}: DSS2-R (red), DSS (green), DSS2-B (blue)
+    \item \textbf{WISE}: W3 (red), W2 (green), W1 (blue)
+\end{itemize}
+
+%==============================================================================
+\section{Technical Details}
+%==============================================================================
+
+\subsection{Color Compositing Algorithm}
+
+The application uses the Lupton et al. (2004) algorithm for creating color 
+composites. This method preserves color information across a wide dynamic 
+range while producing aesthetically pleasing images.
+
+The algorithm applies an asinh stretch to the intensity:
+\begin{equation}
+f(I) = \frac{\sinh^{-1}(Q \cdot I / \text{stretch})}{Q \cdot \sinh^{-1}(Q / \text{stretch})}
+\end{equation}
+
+where $Q$ is the softening parameter (default: 8) and ``stretch'' controls 
+the linear stretch factor (default: 5).
+
+\subsection{Contour Level Calculation}
+
+Contour levels are calculated based on the estimated RMS noise:
+\begin{equation}
+\text{Level}_i = \sigma_i \times \text{RMS}
+\end{equation}
+
+The RMS is estimated from the image corners using the Median Absolute 
+Deviation (MAD):
+\begin{equation}
+\text{RMS} \approx 1.4826 \times \text{median}(|x - \text{median}(x)|)
+\end{equation}
+
+\subsection{WCS Handling}
+
+\begin{itemize}
+    \item Uses \texttt{astropy.wcs} for all coordinate transformations
+    \item Uses \texttt{reproject} for aligning radio to optical WCS
+    \item Supports common projections (TAN, SIN, ARC, etc.)
+    \item Handles 4D FITS cubes by extracting 2D celestial slice
+\end{itemize}
+
+%==============================================================================
+\section{Keyboard Shortcuts}
+%==============================================================================
+
+\begin{table}[h]
+\centering
+\begin{tabular}{ll}
+\toprule
+\textbf{Shortcut} & \textbf{Action} \\
+\midrule
+Ctrl+O & Open FITS file \\
+Ctrl+E & Export image \\
+Ctrl+0 & Fit to window \\
+Ctrl+R & Reset view \\
+G & Toggle grid \\
+F5 & Refresh overlay \\
++ / = & Zoom in \\
+- & Zoom out \\
+0 & Reset zoom to 100\% \\
+Mouse wheel & Zoom in/out at cursor \\
+Left-drag & Pan image \\
+\bottomrule
+\end{tabular}
+\caption{Keyboard and mouse shortcuts}
+\end{table}
+
+%==============================================================================
+\section{Troubleshooting}
+%==============================================================================
+
+\subsection{Common Issues}
+
+\subsubsection{``Failed to load FITS file'' Error}
+\begin{itemize}
+    \item Ensure the file is a valid FITS image
+    \item Check that the file contains valid WCS information
+    \item For 4D cubes, verify CTYPE keywords are present
+\end{itemize}
+
+\subsubsection{Survey Data Fetch Fails}
+\begin{itemize}
+    \item Check your internet connection
+    \item The target may be outside survey coverage
+    \item Try an alternative survey (DSS has full-sky coverage)
+\end{itemize}
+
+\subsubsection{No Contours Visible}
+\begin{itemize}
+    \item Peak flux may be below 3$\sigma$ threshold
+    \item Edit contour levels to use lower sigma values
+    \item Check that contours are enabled
+\end{itemize}
+
+\subsubsection{Image Appears Mostly Black/White}
+\begin{itemize}
+    \item Adjust the Q parameter (lower values = more stretch)
+    \item Try different stretch algorithms
+    \item Check image statistics in the status bar
+\end{itemize}
+
+%==============================================================================
+\section{Command-Line Usage}
+%==============================================================================
+
+For batch processing, use the command-line script:
+
+\begin{lstlisting}[language=bash]
+python examples/basic_overlay.py radio.fits output.png \
+    --survey SDSS \
+    --contours \
+    --color cyan \
+    --dpi 300
+\end{lstlisting}
+
+\subsection{Command-Line Options}
+
+\begin{lstlisting}[language=bash]
+usage: basic_overlay.py [-h] [--survey {SDSS,2MASS,PanSTARRS,DSS,WISE}]
+                        [--contours] [--no-contours] [--heatmap]
+                        [--color COLOR] [--dpi DPI]
+                        fits_file output
+
+positional arguments:
+  fits_file            Input radio FITS file
+  output               Output image file
+
+optional arguments:
+  --survey             Background survey (default: SDSS)
+  --contours           Show contour overlay (default)
+  --no-contours        Disable contour overlay
+  --heatmap            Show heatmap overlay
+  --color              Contour color (default: cyan)
+  --dpi                Output DPI (default: 150)
+\end{lstlisting}
+
+%==============================================================================
+\section{API Reference}
+%==============================================================================
+
+\subsection{Core Modules}
+
+\subsubsection{FITSHandler}
+\begin{lstlisting}[language=Python]
+from core.fits_handler import FITSHandler
+
+handler = FITSHandler()
+radio_data = handler.load_fits('radio.fits')
+
+# Access data
+print(radio_data.data.shape)
+print(radio_data.center_coord)
+print(radio_data.fov_deg)
+print(radio_data.rms)
+\end{lstlisting}
+
+\subsubsection{SurveyFetcher}
+\begin{lstlisting}[language=Python]
+from core.survey_fetcher import SurveyFetcher
+from astropy.coordinates import SkyCoord
+
+fetcher = SurveyFetcher()
+optical = fetcher.fetch_rgb_bands(
+    center=SkyCoord('12h30m', '+45d', frame='icrs'),
+    fov=(1.0, 1.0),  # degrees
+    survey='SDSS',
+    pixels=(1024, 1024)
+)
+\end{lstlisting}
+
+\subsubsection{ImageProcessor}
+\begin{lstlisting}[language=Python]
+from core.image_processor import ImageProcessor
+
+processor = ImageProcessor()
+
+# Create Lupton RGB composite
+rgb = processor.create_lupton_rgb(r, g, b, stretch=5.0, Q=8.0)
+
+# Reproject data
+reprojected = processor.reproject_to_target(
+    data, input_wcs, target_wcs, target_shape
+)
+\end{lstlisting}
+
+\subsubsection{OverlayEngine}
+\begin{lstlisting}[language=Python]
+from core.overlay_engine import OverlayEngine, ContourSettings
+
+engine = OverlayEngine()
+settings = ContourSettings(
+    color='cyan',
+    sigma_levels=[3, 5, 10, 20, 50]
+)
+
+overlay = engine.create_contours_overlay(
+    radio_data, rms, background_rgb, settings
+)
+\end{lstlisting}
+
+%==============================================================================
+\section{Acknowledgments}
+%==============================================================================
+
+This software makes use of data from:
+\begin{itemize}
+    \item The Sloan Digital Sky Survey (SDSS)
+    \item The Two Micron All Sky Survey (2MASS)
+    \item The Pan-STARRS survey
+    \item The Digitized Sky Survey (DSS)
+    \item The Wide-field Infrared Survey Explorer (WISE)
+\end{itemize}
+
+Built with open-source tools:
+\begin{itemize}
+    \item Astropy \citep{astropy}
+    \item PyQt6
+    \item Matplotlib
+    \item NumPy, SciPy
+\end{itemize}
+
+%==============================================================================
+\section{License}
+%==============================================================================
+
+This software is released under the GNU General Public License v3.0 (GPL-3.0).
+
+Copyright (C) 2024 Yogesh Wadadekar
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+\end{document}

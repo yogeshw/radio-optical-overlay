@@ -1,0 +1,9 @@
+PyQt6>=6.4
+numpy>=1.21
+scipy>=1.7
+astropy>=5.0
+astroquery>=0.4
+Pillow>=9.0
+matplotlib>=3.5
+reproject>=0.9
+photutils>=1.5
